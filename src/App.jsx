@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { negocio, navLinks, servicios, pilares, pasos } from './data'
+import { negocio, navLinks, servicios, pilares, pasos, whatsappUrl } from './data'
 import { useReveal } from './hooks'
 
 function Logo({ light = false, stacked = false }) {
@@ -36,8 +36,8 @@ function Navbar() {
             {label}
           </a>
         ))}
-        <a className="btn btn--solid btn--sm" href="#cotizar" onClick={() => setOpen(false)}>
-          Cotizar
+        <a className="btn btn--solid btn--sm" href={whatsappUrl()} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+          WhatsApp
         </a>
       </nav>
       <button
@@ -219,9 +219,16 @@ function Cotizar() {
 
   const onSubmit = (e) => {
     e.preventDefault()
-    const solicitudes = JSON.parse(localStorage.getItem('serviclean-solicitudes') || '[]')
-    solicitudes.push({ ...form, fecha: new Date().toISOString() })
-    localStorage.setItem('serviclean-solicitudes', JSON.stringify(solicitudes))
+    const texto = [
+      'Hola, quiero cotizar un servicio de Serviclean.',
+      `Nombre: ${form.nombre}`,
+      `Teléfono: ${form.telefono}`,
+      `Servicio: ${form.servicio}`,
+      form.mensaje ? `Mensaje: ${form.mensaje}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+    window.open(whatsappUrl(texto), '_blank', 'noopener,noreferrer')
     setEnviado(true)
   }
 
@@ -240,14 +247,21 @@ function Cotizar() {
             <li>Insumos certificados y de calidad</li>
             <li>Supervisión constante en cada servicio</li>
           </ul>
+          <p className="quote__phone">
+            Teléfono / WhatsApp:{' '}
+            <a href={`tel:+${negocio.telefonoIntl}`}>{negocio.telefono}</a>
+          </p>
+          <a className="btn btn--solid" href={whatsappUrl()} target="_blank" rel="noreferrer">
+            Escribir por WhatsApp
+          </a>
         </div>
         <form className="quote__form reveal" onSubmit={onSubmit}>
           {enviado ? (
             <div className="quote__ok" role="status">
               <strong>Solicitud recibida</strong>
               <p>
-                Gracias, {form.nombre}. Recibimos tu solicitud de {form.servicio.toLowerCase()} y te
-                contactaremos para continuar con la cotización.
+                Gracias, {form.nombre}. Abrimos WhatsApp con tu solicitud de {form.servicio.toLowerCase()}.
+                Si no se abrió, escríbenos al {negocio.telefono}.
               </p>
               <button type="button" className="btn btn--solid" onClick={() => setEnviado(false)}>
                 Enviar otra solicitud
@@ -304,6 +318,10 @@ function Footer() {
     <footer className="footer">
       <Logo light stacked />
       <p>{negocio.lema}</p>
+      <p>
+        Teléfono / WhatsApp:{' '}
+        <a href={`tel:+${negocio.telefonoIntl}`}>{negocio.telefono}</a>
+      </p>
       <nav>
         {navLinks.map(([href, label]) => (
           <a key={href} href={href}>
@@ -331,6 +349,9 @@ export default function App() {
         <Cotizar />
       </main>
       <Footer />
+      <a className="wa-float" href={whatsappUrl()} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+        WhatsApp
+      </a>
     </>
   )
 }

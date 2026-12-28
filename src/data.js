@@ -1,7 +1,12 @@
 export const negocio = {
   nombre: 'Serviclean',
   lema: 'Limpieza profesional con insumos certificados y supervisión constante.',
+  telefono: '56 2521 6665',
+  telefonoIntl: '525625216665',
 }
+
+export const whatsappUrl = (msg = 'Hola, quiero información sobre los servicios de Serviclean.') =>
+  `https://wa.me/${negocio.telefonoIntl}?text=${encodeURIComponent(msg)}`
 
 export const servicios = [
   {
